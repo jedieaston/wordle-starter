@@ -1,120 +1,25 @@
-# Wordle Full Stack Assessment
+# Wordle 
 
-## Background
+Just like real Wordle, but longer and with more words. I've implemented the backend API (used for validating guesses and managing game state) and the frontend (very ugly, but with all the buttons).
 
-Wordle is a simple game in which you have to guess a five-letter word. You get six guesses, learning a little more information with each guess, and eventually narrow your guesses down to find the answer.
+## Backend
 
-You can play an online version of Wordle [here](https://www.nytimes.com/games/wordle/index.html).
+The backend doesn't pull in any extra packages at runtime (although I added ruff for local development). It stores the game state in a single table in SQLite, and provides a couple endpoints to send guesses and check game state (verifying that you don't send too many guesses, or incorrectly sized guesses).
 
-## Rules
+I suspect this wouldn't hold up with a lot of concurrent writers since I'm not using WAL mode or anything fancy in SQLite, but presumably one person is grading this at once.
 
-1. Letters that are in the answer and in the right place turn green.
-2. Letters that are in the answer but in the wrong place turn yellow.
-3. Letters that are not in the answer turn gray.
-4. Answers are never plural.
-5. Letters can appear more than once. So if your guess includes two of one letter, they may both turn yellow, both turn green, or one could be yellow and the other green.
-6. Each guess must be a valid word in Wordle's dictionary. You can't guess ABCDE, for instance.
-7. You do not have to include correct letters in subsequent guesses.
-8. You have six guesses to solve the Wordle.
+## Frontend
 
-## Goal
+The frontend is the React app that was here (no new runtime packages, just Prettier for my sanity), with a couple simple components to show the game and let you send in guesses by keyboard or clicking. You can start as many games as you want (albeit you need to finish or give up before moving to the next one), and if you refresh the page we will resume your game from where you were.
 
-Your goal is to design and build a full stack Wordle application with both a REST API backend and a React frontend.
+It's... brutalist at best. In real life, I would probably add some cool theming or what have you, but I was under a time constraint to get this over to you guys so I left it as it was.
 
-In our version of Wordle, there are 2 key differences from the original:
+## AI usage
 
-1. **Multiple Games**: The user can create and play as many games as they want.
-2. **Configurable Word Length**: The user can configure the number of letters in the target word to be anywhere between 5 to 8 letters, but they will always only have N+1 turns to guess the word. For instance, traditional Wordle involves guessing a five-letter word over six turns, but in our version, the user can pick 7 as the number of letters and get 8 turns to guess the word.
+I did use AI quite a bit, especially on the frontend just because I was low on time (and I don't think it did a terrible job). It was a mixture of GPT 6.1 Sol and Luna running through Codex.
 
-### Backend Requirements
+I would say that the backend was 75% me and 25% Codex, and the frontend was 75% Codex and 25% me. I probably would not have chosen to have such a large `App.jsx`, but it does the job otherwise. 
 
-- Build a REST API that supports:
-  - Creating a new game (with configurable word length 5-8)
-  - Submitting guesses and receiving feedback (green/yellow/gray for each letter)
-  - Retrieving game state
-  - Validating that guesses are real words
-- Use appropriate data storage for game state
+## Extra notes
 
-### Frontend Requirements
-
-- Build a React UI that allows users to:
-  - Start a new game with a selected word length (5-8 letters)
-  - Enter guesses via an on-screen keyboard or physical keyboard
-  - See feedback for each guess (green/yellow/gray letters)
-  - View their guess history for the current game
-  - See when they've won or lost
-
-**Use of AI is allowed and encouraged for this assessment.**
-
----
-
-## Getting Started
-
-This repository includes boilerplate code to help you get started quickly.
-
-### Project Structure
-
-```
-wordle-starter/
-├── frontend/           # React application (Vite)
-├── backend/            # FastAPI application
-│   ├── main.py
-│   ├── requirements.txt
-│   └── Dockerfile
-├── docker-compose.yml
-└── README.md
-```
-
-### Frontend
-
-The frontend is a React application built with Vite. It is pre-configured with CORS support to communicate with the backend.
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-The frontend will be available at `http://localhost:5173`.
-
-**Key files to modify:**
-- `frontend/src/App.jsx` - Main application component, start building your UI here
-- `frontend/src/App.css` - Application styles
-- Add new components in `frontend/src/components/` as needed
-
-### Backend
-
-The backend is a FastAPI application with CORS already configured for the frontend. Run it using Docker Compose:
-
-```bash
-docker compose up --build
-```
-
-This will build and start the backend container with hot-reloading enabled. The API will be available at `http://localhost:8000`.
-
-To run in detached mode (background):
-
-```bash
-docker compose up -d --build
-```
-
-To stop the container:
-
-```bash
-docker compose down
-```
-
-API documentation is automatically available at `http://localhost:8000/docs`.
-
-**Key files to modify:**
-- `backend/main.py` - Add your API endpoints here
-- `backend/requirements.txt` - Add any additional Python dependencies
-
-### Development Workflow
-
-1. Start the backend with `docker compose up --build`
-2. Start the frontend with `cd frontend && npm install && npm run dev`
-3. Build your API endpoints in `backend/main.py`
-4. Build your UI in the `frontend/src/` directory
-5. The frontend is configured to make requests to `http://localhost:8000`
-
+- The valid words were pulled from [here](https://github.com/dwyl/english-words/blob/master/words_alpha.txt), then filtered to 5-8 character words that appeared singular using the `inflect` package (https://stackoverflow.com/questions/12206276/how-to-check-if-given-word-is-in-plural-or-singular-form). There's still a bunch of weird words in there because we don't have a human editor like Wordle does, but we couldn't use their dictionary since we need more letters :)
